@@ -1,0 +1,22 @@
+{
+	"$schema": "https://docs.renovatebot.com/renovate-schema.json",
+	"extends": ["config:recommended", "schedule:weekly", "group:allNonMajor"],
+	"labels": ["dependencies"],
+	"rangeStrategy": "bump",
+	"minimumReleaseAge": "1 day",
+	"packageRules": [
+		{
+			"matchManagers": ["github-actions"],
+			"rangeStrategy": "replace"
+		},
+		{
+			"matchDepTypes": ["peerDependencies"],
+			"enabled": false
+		},
+		{
+			"description": "Later versions no longer count localStorage, sessionStorage and navigator as browser-only, which the SSR rules rely on",
+			"allowedVersions": "13",
+			"matchPackageNames": ["globals"]
+		}
+	]
+}
