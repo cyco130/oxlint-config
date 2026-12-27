@@ -28,6 +28,23 @@ const javascriptOnlyRules = {
 	"no-with": "warn",
 };
 
+/**
+ * Every builtin module with the `node:` prefix. Some, like `node:test`, only
+ * exist with the prefix. `builtinModules` lists those with it, but Node.js 22
+ * leaves them out altogether.
+ */
+const prefixedBuiltinModules = [
+	...new Set([
+		...builtinModules.map((mod) =>
+			mod.startsWith("node:") ? mod : `node:${mod}`,
+		),
+		"node:sea",
+		"node:sqlite",
+		"node:test",
+		"node:test/reporters",
+	]),
+];
+
 // Every rule is a warning. Use `--deny-warnings` to fail on them.
 export default defineConfig({
 	plugins: ["eslint", "typescript", "import", "vitest"],
@@ -120,15 +137,7 @@ export default defineConfig({
 		"typescript/no-deprecated": "warn",
 		"typescript/no-floating-promises": "warn",
 		"vitest/no-focused-tests": "warn",
-		"import/no-nodejs-modules": [
-			"warn",
-			{
-				// Some entries, like `node:test`, already have the prefix
-				allow: builtinModules.map((mod) =>
-					mod.startsWith("node:") ? mod : `node:${mod}`,
-				),
-			},
-		],
+		"import/no-nodejs-modules": ["warn", { allow: prefixedBuiltinModules }],
 		// Relative imports must use the extension of the TypeScript source
 		"import/extensions": [
 			"warn",
